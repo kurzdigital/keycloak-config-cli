@@ -69,6 +69,19 @@ If you don't want to delete properties of a specific type, you can disable this 
 ```properties
 import.managed.required-action=no-delete
 ```
+
+#### Global adopt-only switch
+
+To disable orphan deletion for **all** managed entity types at once — an adopt-only / brownfield mode in which keycloak-config-cli never deletes an entity merely because it is absent from the import — set a single switch:
+
+```properties
+import.managed.no-delete=true
+```
+
+This forces every `import.managed.<entity>` strategy to `no-delete`, overriding any per-entity setting. It is equivalent to setting `import.managed.<entity>=no-delete` for every entity, in one property.
+
+> Note: this suppresses **orphan deletion** of managed entities. It does not affect deletions that are part of updating a resource — e.g. recreating a changed authentication flow, or synchronizing a client's protocol mappers / default client scopes to the import. To also disable state tracking, combine it with `import.remote-state.enabled=false`.
+
 ### State management
 
 If `import.remote-state.enabled` is set to `true` (default value), keycloak-config-cli will purge only resources they created before by keycloak-config-cli. If `import.remote-state.enabled` is set to `false`, keycloak-config-cli will purge all existing entities if they are not defined in import json.

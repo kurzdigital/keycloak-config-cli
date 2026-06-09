@@ -228,6 +228,18 @@ public class ImportConfigProperties {
         @NotNull
         private final ImportManagedPropertiesValues workflow;
 
+        /**
+         * Global adopt-only switch (`import.managed.no-delete`). When true,
+         * every per-resource managed strategy is forced to NO_DELETE, so no
+         * managed kind orphan-prunes — a single knob on top of the per-kind
+         * toggles, useful for brownfield realms co-owned with Keycloak. It
+         * does NOT affect intra-resource deletes that are themselves an
+         * update mechanism (e.g. auth-flow recreate-on-change, client
+         * protocol-mapper / default-scope synchronization).
+         */
+        @NotNull
+        private final boolean noDelete;
+
         public ImportManagedProperties(@DefaultValue("FULL") ImportManagedPropertiesValues requiredAction,
                                        @DefaultValue("FULL") ImportManagedPropertiesValues group,
                                        @DefaultValue("FULL") ImportManagedPropertiesValues subGroup,
@@ -246,7 +258,8 @@ public class ImportConfigProperties {
                                        @DefaultValue("FULL") ImportManagedPropertiesValues clientAuthorizationScopes,
                                        @DefaultValue("FULL") ImportManagedPropertiesValues messageBundles,
                                        @DefaultValue("FULL") ImportManagedPropertiesValues organization,
-                                       @DefaultValue("FULL") ImportManagedPropertiesValues workflow) {
+                                       @DefaultValue("FULL") ImportManagedPropertiesValues workflow,
+                                       @DefaultValue("false") boolean noDelete) {
             this.requiredAction = requiredAction;
             this.group = group;
             this.subGroup = subGroup;
@@ -266,82 +279,96 @@ public class ImportConfigProperties {
             this.messageBundles = messageBundles;
             this.organization = organization;
             this.workflow = workflow;
+            this.noDelete = noDelete;
+        }
+
+        public boolean isNoDelete() {
+            return noDelete;
+        }
+
+        /**
+         * Resolves a configured per-resource strategy against the global
+         * {@code no-delete} switch: when the switch is on, every strategy
+         * collapses to NO_DELETE; otherwise the configured value stands.
+         */
+        private ImportManagedPropertiesValues effective(ImportManagedPropertiesValues configured) {
+            return noDelete ? ImportManagedPropertiesValues.NO_DELETE : configured;
         }
 
         public ImportManagedPropertiesValues getRequiredAction() {
-            return requiredAction;
+            return effective(requiredAction);
         }
 
         public ImportManagedPropertiesValues getClientScope() {
-            return clientScope;
+            return effective(clientScope);
         }
 
         public ImportManagedPropertiesValues getScopeMapping() {
-            return scopeMapping;
+            return effective(scopeMapping);
         }
 
         public ImportManagedPropertiesValues getClientScopeMapping() {
-            return clientScopeMapping;
+            return effective(clientScopeMapping);
         }
 
         public ImportManagedPropertiesValues getComponent() {
-            return component;
+            return effective(component);
         }
 
         public ImportManagedPropertiesValues getSubComponent() {
-            return subComponent;
+            return effective(subComponent);
         }
 
         public ImportManagedPropertiesValues getAuthenticationFlow() {
-            return authenticationFlow;
+            return effective(authenticationFlow);
         }
 
         public ImportManagedPropertiesValues getGroup() {
-            return group;
+            return effective(group);
         }
 
         public ImportManagedPropertiesValues getSubGroup() {
-            return subGroup;
+            return effective(subGroup);
         }
 
         public ImportManagedPropertiesValues getIdentityProvider() {
-            return identityProvider;
+            return effective(identityProvider);
         }
 
         public ImportManagedPropertiesValues getIdentityProviderMapper() {
-            return identityProviderMapper;
+            return effective(identityProviderMapper);
         }
 
         public ImportManagedPropertiesValues getRole() {
-            return role;
+            return effective(role);
         }
 
         public ImportManagedPropertiesValues getClient() {
-            return client;
+            return effective(client);
         }
 
         public ImportManagedPropertiesValues getClientAuthorizationResources() {
-            return clientAuthorizationResources;
+            return effective(clientAuthorizationResources);
         }
 
         public ImportManagedPropertiesValues getClientAuthorizationPolicies() {
-            return clientAuthorizationPolicies;
+            return effective(clientAuthorizationPolicies);
         }
 
         public ImportManagedPropertiesValues getClientAuthorizationScopes() {
-            return clientAuthorizationScopes;
+            return effective(clientAuthorizationScopes);
         }
 
         public ImportManagedPropertiesValues getMessageBundles() {
-            return messageBundles;
+            return effective(messageBundles);
         }
 
         public ImportManagedPropertiesValues getOrganization() {
-            return organization;
+            return effective(organization);
         }
 
         public ImportManagedPropertiesValues getWorkflow() {
-            return workflow;
+            return effective(workflow);
         }
 
         public enum ImportManagedPropertiesValues {
