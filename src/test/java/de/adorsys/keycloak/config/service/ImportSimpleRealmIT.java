@@ -172,11 +172,12 @@ class ImportSimpleRealmIT extends AbstractImportIT {
         assertThat(realm.getRealm(), is("simple"));
         assertThat(realm.isEnabled(), is(true));
 
-        // TODO: "webAuthnPolicyPasswordlessUserVerificationRequirement" is not set with Keycloak 24
-        // https://github.com/keycloak/keycloak/issues/27700
-        if (VersionUtil.lt(KEYCLOAK_VERSION,"24")) {
-            assertThat(realm.getWebAuthnPolicyPasswordlessUserVerificationRequirement(), is("required"));
-        }
+        // Since Keycloak 24, a partial realm PUT only applies a WebAuthn policy
+        // when its *RpEntityName gate field is present (keycloak/keycloak#27700,
+        // by design). The fixture sets only UserVerificationRequirement, so this
+        // would silently no-op — WebAuthnPolicyImportService completes the policy
+        // group from the existing realm and makes the partial update take.
+        assertThat(realm.getWebAuthnPolicyPasswordlessUserVerificationRequirement(), is("required"));
     }
 
     @Test

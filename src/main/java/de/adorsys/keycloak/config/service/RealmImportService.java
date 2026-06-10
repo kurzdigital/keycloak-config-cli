@@ -81,6 +81,7 @@ public class RealmImportService {
     private final KeycloakProvider keycloakProvider;
     private final RealmRepository realmRepository;
     private final OtpPolicyImportService otpPolicyImportService;
+    private final WebAuthnPolicyImportService webAuthnPolicyImportService;
 
     private final UserImportService userImportService;
     private final UserProfileImportService userProfileImportService;
@@ -136,6 +137,7 @@ public class RealmImportService {
             MessageBundleImportService messageBundleImportService,
             WorkflowImportService workflowImportService,
             OtpPolicyImportService otpPolicyImportService,
+            WebAuthnPolicyImportService webAuthnPolicyImportService,
             ChecksumService checksumService,
             StateService stateService,
             DryRunPlan dryRunPlan) {
@@ -162,6 +164,7 @@ public class RealmImportService {
         this.messageBundleImportService = messageBundleImportService;
         this.workflowImportService = workflowImportService;
         this.otpPolicyImportService = otpPolicyImportService;
+        this.webAuthnPolicyImportService = webAuthnPolicyImportService;
         this.checksumService = checksumService;
         this.stateService = stateService;
         this.dryRunPlan = dryRunPlan;
@@ -237,6 +240,7 @@ public class RealmImportService {
         }
 
         otpPolicyImportService.updateOtpPolicy(realmImport.getRealm(), realm);
+        webAuthnPolicyImportService.updateWebAuthnPolicies(realmImport.getRealm(), realm);
         stateService.loadState(realm);
 
         if (!importProperties.isDryRun() || !CloneUtil.deepEquals(existingRealm, CloneUtil.patch(existingRealm, realm))) {
