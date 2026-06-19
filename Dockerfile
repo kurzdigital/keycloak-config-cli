@@ -35,4 +35,25 @@ ENTRYPOINT ["/__cacert_entrypoint.sh", "sh", "-c", "exec java -Dpolyglot.engine.
 
 COPY --from=builder /app/target/keycloak-config-cli.jar /app/keycloak-config-cli.jar
 
+# Bake an Application Class-Data-Sharing archive. keycloak-config-cli runs as a
+# one-shot container, so every invocation re-loads the full JDK + Spring + KCC
+# class set from the jar — the dominant cost of its cold start. A throwaway boot
+# against an unreachable Keycloak class-loads that entire startup path and dumps
+# it at JVM exit; at runtime the classes are memory-mapped from the archive
+# instead of parsed and verified again. The connect failure is expected and
+# ignored — only the loaded classes matter. The archive is consumed via
+# JDK_JAVA_OPTIONS (read by the JVM itself), kept separate from JAVA_OPTS so a
+# caller's own JAVA_OPTS still applies on top. A stale/incompatible archive only
+# logs a warning and falls back to normal loading — never a hard failure.
+RUN mkdir -p /tmp/cds \
+    && printf '{ "realm": "cds-warmup" }\n' > /tmp/cds/cds-warmup.json \
+    && KEYCLOAK_URL="http://127.0.0.1:1" \
+       IMPORT_FILES_LOCATIONS="file:/tmp/cds/*.json" \
+       KEYCLOAK_USER="cds" KEYCLOAK_PASSWORD="cds" \
+       java -XX:ArchiveClassesAtExit=/app/kcc.jsa -jar /app/keycloak-config-cli.jar \
+         > /tmp/cds/dump.log 2>&1 || true; \
+    test -s /app/kcc.jsa || { echo "CDS archive was not produced:"; cat /tmp/cds/dump.log; exit 1; }; \
+    chmod 0444 /app/kcc.jsa && rm -rf /tmp/cds
+ENV JDK_JAVA_OPTIONS="-XX:SharedArchiveFile=/app/kcc.jsa"
+
 USER 65534
