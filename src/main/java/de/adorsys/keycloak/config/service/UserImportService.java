@@ -492,7 +492,9 @@ public class UserImportService {
 
             public void importClientRoles() {
                 handleClientRolesToBeAdded();
-                handleClientRolesToBeRemoved();
+                if (!isMergeRolesEnabled()) {
+                    handleClientRolesToBeRemoved();
+                }
             }
 
             private void handleClientRolesToBeAdded() {

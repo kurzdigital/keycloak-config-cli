@@ -1,6 +1,12 @@
 {
   "enabled": true,
   "realm": "realmWithUsersMerge",
+  "clients": [
+    {
+      "clientId": "app",
+      "enabled": true
+    }
+  ],
   "roles": {
     "realm": [
       {
@@ -15,7 +21,17 @@
         "composite": false,
         "clientRole": false
       }
-    ]
+    ],
+    "client": {
+      "app": [
+        {
+          "name": "APP_ADMIN",
+          "description": "App admin role",
+          "composite": false,
+          "clientRole": true
+        }
+      ]
+    }
   },
   "groups": [
     {

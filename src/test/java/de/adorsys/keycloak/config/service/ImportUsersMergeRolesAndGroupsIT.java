@@ -53,6 +53,9 @@ class ImportUsersMergeRolesAndGroupsIT extends AbstractImportIT {
         List<String> realmRoles = keycloakRepository.getUserRealmLevelRoles(REALM_NAME, "alice");
         assertThat(realmRoles, hasItem("user"));
 
+        List<String> clientRoles = keycloakRepository.getUserClientLevelRoles(REALM_NAME, "alice", "app");
+        assertThat(clientRoles, hasItem("APP_ADMIN"));
+
         UserRepresentation user = keycloakRepository.getUser(REALM_NAME, "alice");
         List<GroupRepresentation> groups = keycloakProvider.getInstance().realm(REALM_NAME)
                 .users()
@@ -70,6 +73,11 @@ class ImportUsersMergeRolesAndGroupsIT extends AbstractImportIT {
         List<String> realmRoles = keycloakRepository.getUserRealmLevelRoles(REALM_NAME, "alice");
         assertThat(realmRoles, hasItems("user", "admin"));
 
+        // The update import no longer mentions the "app" client for alice at
+        // all — in merge mode her existing client-level role must survive.
+        List<String> clientRoles = keycloakRepository.getUserClientLevelRoles(REALM_NAME, "alice", "app");
+        assertThat(clientRoles, hasItem("APP_ADMIN"));
+
         UserRepresentation user = keycloakRepository.getUser(REALM_NAME, "alice");
         List<GroupRepresentation> groups = keycloakProvider.getInstance().realm(REALM_NAME)
                 .users()
@@ -86,6 +94,9 @@ class ImportUsersMergeRolesAndGroupsIT extends AbstractImportIT {
 
         List<String> realmRoles = keycloakRepository.getUserRealmLevelRoles(REALM_NAME, "alice");
         assertThat(realmRoles, hasItems("user", "admin"));
+
+        List<String> clientRoles = keycloakRepository.getUserClientLevelRoles(REALM_NAME, "alice", "app");
+        assertThat(clientRoles, hasItem("APP_ADMIN"));
 
         UserRepresentation user = keycloakRepository.getUser(REALM_NAME, "alice");
         List<GroupRepresentation> groups = keycloakProvider.getInstance().realm(REALM_NAME)
