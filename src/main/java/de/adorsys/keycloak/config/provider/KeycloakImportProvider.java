@@ -80,8 +80,15 @@ public class KeycloakImportProvider {
 
     private static final Logger logger = LoggerFactory.getLogger(KeycloakImportProvider.class);
 
+    // Tolerate realm-export fields the pinned admin client (26.0.x) does not
+    // model: newer Keycloak servers (26.7 adds webAuthnPolicyResidentKey) emit
+    // fields RealmImport — which extends the admin client's RealmRepresentation —
+    // cannot bind. Importing a captured newer-server realm would otherwise abort
+    // on the first unknown field. Mirrors the normalization path, which already
+    // disables this (NormalizationConfiguration / KeycloakExportProvider), per
+    // Keycloak's admin-client compatibility guidance.
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper()
-            .enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+            .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 
     @Autowired
     public KeycloakImportProvider(
