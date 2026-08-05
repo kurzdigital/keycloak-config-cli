@@ -303,10 +303,16 @@ public class KeycloakImportProvider {
         } catch (Exception e) {
             throw new InvalidImportException("Unable to parse file '" + location + "': " + e.getMessage(), e);
         }
-        realmImports.forEach(realmImport -> {
+        for (RealmImport realmImport : realmImports) {
+            // With FAIL_ON_UNKNOWN_PROPERTIES disabled, a document made up solely of
+            // unknown fields parses into an empty import instead of failing — catch it
+            // here, before a null realm name reaches the Keycloak client.
+            if (realmImport == null || realmImport.getRealm() == null || realmImport.getRealm().isBlank()) {
+                throw new InvalidImportException("Unable to parse file '" + location + "': no realm name ('realm' attribute) found");
+            }
             realmImport.setChecksum(contentChecksum);
             realmImport.setSource(location);
-        });
+        }
 
         return new ImmutablePair<>(location, realmImports);
     }

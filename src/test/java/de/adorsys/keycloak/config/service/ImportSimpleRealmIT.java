@@ -310,7 +310,7 @@ class ImportSimpleRealmIT extends AbstractImportIT {
                 () -> doImport("80_invalid_import_property.json")
         );
 
-        assertThat(thrown.getMessage(), matchesPattern("(?s)^Unable to parse file 'file:.+/import-files/simple-realm/80_invalid_import_property.json': Unrecognized field.+"));
+        assertThat(thrown.getMessage(), matchesPattern("(?s)^Unable to parse file 'file:.+/import-files/simple-realm/80_invalid_import_property.json': no realm name \\('realm' attribute\\) found$"));
     }
 
     @Test
