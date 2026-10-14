@@ -144,6 +144,36 @@ To set an initial password that is only respect while the user is created, the u
 }
 ```
 
+# Identity provider - client secret
+
+The `config` map of an identity provider is merged into the stored one key by key: keys missing from the import keep their current value. An
+identity provider imported without `clientSecret` therefore keeps its stored secret. The same applies to every other key of `config` (and to
+other nested maps such as `attributes`): leaving a key out of the import does not remove it.
+
+Keycloak reports an existing secret as `**********`, and that masked value is what keycloak-config-cli sends back when the import omits
+`clientSecret`. Keycloak keeps the stored secret when it receives the masked value, but since Keycloak 26.8.1 it rejects such an update with
+HTTP 400 if it also changes `tokenUrl`, `clientId`, the client authentication method or related destination settings. An import that changes
+where the secret is sent must provide the secret as well, for example through
+[variable substitution](../README.md#variable-substitution) (requires `import.var-substitution.enabled=true`):
+
+```json
+{
+  "identityProviders": [
+    {
+      "alias": "keycloak-oidc",
+      "providerId": "keycloak-oidc",
+      "config": {
+        "clientId": "my-client",
+        "clientSecret": "$(env:IDP_CLIENT_SECRET)",
+        "tokenUrl": "https://example.com/protocol/openid-connect/token"
+      }
+    }
+  ]
+}
+```
+
+Do not use the masked value `**********` as `clientSecret` either: it behaves exactly like an omitted secret.
+
 # Fine-grained permissions for Keycloak objects
 
 Keycloak supports two versions of fine-grained admin permissions (FGAP):
