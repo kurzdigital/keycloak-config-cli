@@ -147,8 +147,9 @@ To set an initial password that is only respect while the user is created, the u
 # Identity provider - client secret
 
 The `config` map of an identity provider is merged into the stored one key by key: keys missing from the import keep their current value. An
-identity provider imported without `clientSecret` therefore keeps its stored secret. The same applies to every other key of `config` (and to
-other nested maps such as `attributes`): leaving a key out of the import does not remove it.
+identity provider imported without `clientSecret` therefore keeps its stored secret. The same applies to every other key of `config`: leaving
+a key out of the import does not remove it. To remove a key, set it to an empty string (`"hostedDomain": ""`) — Keycloak drops config entries
+with an empty value.
 
 Keycloak reports an existing secret as `**********`, and that masked value is what keycloak-config-cli sends back when the import omits
 `clientSecret`. Keycloak keeps the stored secret when it receives the masked value, but since Keycloak 26.8.1 it rejects such an update with
