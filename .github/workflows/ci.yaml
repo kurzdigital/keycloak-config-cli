@@ -63,6 +63,8 @@ jobs:
           - KEYCLOAK_VERSION: 26.8.3
             KEYCLOAK_CLIENT_VERSION: 26.0.13
             MAJOR_ALIAS: true
+          - KEYCLOAK_VERSION: 26.8.4
+            KEYCLOAK_CLIENT_VERSION: 26.0.13
     steps:
       - uses: actions/checkout@v7.0.1
         with:
